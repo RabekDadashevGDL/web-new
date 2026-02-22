@@ -1,5 +1,10 @@
 <script setup>
+import { inject, computed } from 'vue'
 import NewsCard from './NewsCard.vue'
+
+const props = defineProps({
+  isHome: { type: Boolean, default: false },
+})
 
 const allPages = inject('allPages', computed(() => []))
 const apiBase = inject('apiBase', '')
@@ -33,23 +38,25 @@ function getImage(p) {
 }
 
 const newsList = computed(() => {
-  return (allPages.value || [])
+  const list = (allPages.value || [])
     .filter(p => (getSlug(p) || '').startsWith('all-news/'))
     .sort((a, b) => (b.id ?? 0) - (a.id ?? 0))
+
+  return props.isHome ? list.slice(0, 6) : list
 })
 </script>
 
 <template>
-  <div class="allnews--container" :class="['section', `section--mt-${block.spacingTop}`]">
+  <div class="allnews--container" :class="['section', `section--mt-${block?.spacingTop}`]">
     <NewsCard
-        v-for="n in newsList"
-        :key="n.documentId || n.id"
-        :href="getSlug(n)"
-        :src="getImage(n)"
-        :date="getDate(n)"
-        :title="getTitle(n)"
-        :text="getText(n)"
-      />
+      v-for="n in newsList"
+      :key="n.documentId || n.id"
+      :href="getSlug(n)"
+      :src="getImage(n)"
+      :date="getDate(n)"
+      :title="getTitle(n)"
+      :text="getText(n)"
+    />
   </div>
 </template>
 

@@ -2,13 +2,14 @@
 const props = defineProps({
   block: { type: Object, required: true }
 })
-
-console.log(props.block)
 </script>
 
 <template>
   <RouterLink v-if="props.block" :to="props.block.Link" class="orange--button" :class="['section', `section--mt-${block.spacingTop}`]">
     {{ props.block.Text }}
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <path d="M4.93388 2L11.9219 9L4.93388 16" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
   </RouterLink>
 </template>
 

@@ -25,6 +25,7 @@ import JobList from "../job/JobList.vue"
 
 import OrangeButton from "~/ui/Buttons/OrangeButton.vue"
 import EmployeesBlock from "../shared/EmployeesBlock.vue"
+import LinksContainer from "../shared/LinksContainer.vue"
 
 const props = defineProps({
   blocks: { type: Array, default: () => [] }
@@ -42,6 +43,7 @@ const map = {
   "shared.text-and-image": TextAndImage,
   "shared.download-file": DonwloadFile,
   "shared.employees-block": EmployeesBlock,
+  "shared.links-container": LinksContainer,
 
   "main-page.main-title": MainTitle,
   "main-page.main-quote": MainQuote,
@@ -59,16 +61,7 @@ const map = {
 
 const resolve = (type) => map[type] || null
 
-const filteredBlocks = computed(() => {
-  let employeesUsed = false
-
-  return (props.blocks ?? []).filter((b) => {
-    if (b?.__component !== "shared.employees-block") return true
-    if (employeesUsed) return false
-    employeesUsed = true
-    return true
-  })
-})
+const filteredBlocks = computed(() => props.blocks ?? [])
 </script>
 
 <template>

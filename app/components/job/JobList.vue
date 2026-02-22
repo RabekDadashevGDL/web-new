@@ -11,20 +11,6 @@ const error = ref(null)
 
 const jobBlock = ref(null)
 
-const slug = computed(() => route.path.replace(/^\//, ""))
-
-const getMediaUrl = (media) =>
-  media?.url ??
-  media?.data?.attributes?.url ??
-  media?.data?.url ??
-  ""
-
-const toAbsUrl = (p) => {
-  if (!p) return ""
-  if (p.startsWith("http://") || p.startsWith("https://")) return p
-  return baseUrl + p
-}
-
 const jobs = computed(() => jobBlock.value?.JobLink ?? [])
 
 async function fetchPageBlocks() {

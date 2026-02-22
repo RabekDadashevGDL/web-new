@@ -3,10 +3,10 @@ const { block } = defineProps({ block: { type: Object, required: true } })
 </script>
 
 <template>
-  <h1 class="title" :class="['section', `section--mt-${block.spacingTop}`]">
+  <h2 class="title" :class="['section', `section--mt-${block.spacingTop}`]">
     {{ block.Title }}
     <span v-if="block.BrownText">{{ block.BrownText }}</span>
-  </h1>
+  </h2>
 </template>
 
 <style>
