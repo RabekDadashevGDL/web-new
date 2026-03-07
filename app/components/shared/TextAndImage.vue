@@ -1,6 +1,6 @@
 <script setup>
 const { block } = defineProps({ block: { type: Object, required: true } })
-const baseUrl = import.meta.env.VITE_API_URL 
+const baseUrl = import.meta.env.VITE_STRAPI_API_URL 
 </script>
 
 <template>
@@ -8,7 +8,7 @@ const baseUrl = import.meta.env.VITE_API_URL
         <div class="association--title__container--text">
             <div class="association--title__text" v-html="block.Text"></div>
         </div>
-        <img class="association--title__container--img" :src="baseUrl + block.Image.url" alt="">
+        <img class="association--title__container--img" :src="baseUrl + block.Image.url" alt="Association Image">
     </div>
 </template>
 
@@ -28,7 +28,7 @@ const baseUrl = import.meta.env.VITE_API_URL
     color: #7F5C3D;
     font-family: "Montserrat", sans-serif;
     font-size: 18px;
-    line-height: 140%; /* 25.2px */
+    line-height: 140%;
 }
 .association--title__container--img {
     min-width: 469px;

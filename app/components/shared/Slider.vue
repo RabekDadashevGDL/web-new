@@ -2,7 +2,7 @@
 import { ref, computed, watch, nextTick } from 'vue'
 
 const { block } = defineProps({ block: { type: Object, required: true } })
-const baseUrl = import.meta.env.VITE_API_URL 
+const baseUrl = import.meta.env.VITE_STRAPI_API_URL 
 
 let slides = block.Slides.map((el) => baseUrl + el.url);
 
@@ -90,8 +90,8 @@ watch(count, (n) => { if (!n) current.value = 0; else if (current.value >= n) cu
   gap: 25px;
   padding: 4px;
 
-  width: max-content;   /* ширина по контенту */
-  margin: 0 auto;       /* центр если контента мало */
+  width: max-content;   
+  margin: 0 auto;  
 }
 
 .thumbs::-webkit-scrollbar { display: none; } 

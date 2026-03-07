@@ -1,15 +1,15 @@
 <script setup>
-import { ref, onMounted, watch } from "vue"
+import { ref, onMounted, watch, computed, onBeforeUnmount } from "vue"
 import sendIcon from './assets/images/send-icon.png'
 
-const baseUrl = import.meta.env.VITE_API_URL || ""
 const loading = ref(false)
 const error = ref(null)
 const headersData = ref(null)
 const footersData = ref(null)
+
 const showMobileMenu = ref(false)
-const scrollLock = useScrollLock()
 const openSection = ref(null)
+const scrollLock = useScrollLock()
 
 const isFilled = (v) => typeof v === 'string' ? v.trim().length > 0 : !!v
 
@@ -26,21 +26,27 @@ watch(showMobileMenu, (isOpen) => {
   }
 })
 
+const fetchStrapi = async (path, params = {}) => {
+  const url = useStrapiUrl(path, params)
+  const res = await fetch(url, { method: "GET", headers: { Accept: "application/json" } })
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "")
+    throw new Error(`HTTP ${res.status} ${text || res.statusText}`)
+  }
+
+  return await res.json()
+}
+
 async function fetchHeader() {
   loading.value = true
   error.value = null
-
   try {
-    const url = `${baseUrl}/api/headers?populate=*&pagination[pageSize]=100`
-    const res = await fetch(url, { method: "GET", headers: { Accept: "application/json" } })
-
-    if (!res.ok) {
-      const text = await res.text().catch(() => "")
-      throw new Error(`HTTP ${res.status} ${text}`)
-    }
-
-    const json = await res.json()
-    headersData.value = json.data[0]
+    const json = await fetchStrapi('/api/headers', {
+      populate: '*',
+      'pagination[pageSize]': 100,
+    })
+    headersData.value = json?.data?.[0] ?? null
   } catch (e) {
     error.value = e?.message ?? String(e)
     headersData.value = null
@@ -52,18 +58,12 @@ async function fetchHeader() {
 async function fetchFooter() {
   loading.value = true
   error.value = null
-
   try {
-    const url = `${baseUrl}/api/footers?populate=*&pagination[pageSize]=100`
-    const res = await fetch(url, { method: "GET", headers: { Accept: "application/json" } })
-
-    if (!res.ok) {
-      const text = await res.text().catch(() => "")
-      throw new Error(`HTTP ${res.status} ${text}`)
-    }
-
-    const json = await res.json()
-    footersData.value = json.data[0]
+    const json = await fetchStrapi('/api/footers', {
+      populate: '*',
+      'pagination[pageSize]': 100,
+    })
+    footersData.value = json?.data?.[0] ?? null
   } catch (e) {
     error.value = e?.message ?? String(e)
     footersData.value = null
@@ -72,19 +72,64 @@ async function fetchFooter() {
   }
 }
 
-onMounted(fetchHeader)
-onMounted(fetchFooter)
+const fetchSeo = async () => {
+  try {
+    const json = await fetchStrapi('/api/seos', {
+      populate: '*',
+      'pagination[pageSize]': 100,
+    })
+
+    const g = json?.data?.[0] || {}
+
+    const faviconUrl = g?.Favicon?.url
+    const metaTitle = g?.Seo_Title || 'Jugendich'
+    const metaDesc  = g?.Seo_Description || 'Jugendich description'
+    const ogImage   = g?.ogImage?.url
+
+    const config = useRuntimeConfig()
+    const base = config.public.apiBase
+
+    const toAbs = (p) => (p ? (p.startsWith('http') ? p : `${base}${p}`) : undefined)
+
+    useSeoMeta({
+      title: metaTitle,
+      description: metaDesc,
+      ogTitle: metaTitle,
+      ogDescription: metaDesc,
+      ogImage: toAbs(ogImage),
+      twitterCard: 'summary_large_image'
+    })
+
+    useHead({
+      link: faviconUrl
+        ? [{ rel: 'icon', type: 'image/png', href: toAbs(faviconUrl) }]
+        : []
+    })
+  } catch (e) {
+    console.error(e)
+  }
+}
+
 const footerColumns = computed(() => {
   const links = footersData.value?.Links ?? []
   return [links.slice(0, 3), links.slice(3, 6), links.slice(6, 9)]
 })
 
 const closeSend = () => {
-  document.querySelector('#send--container').style.display = 'none'
+  const el = document.querySelector('#send--container')
+  if (el) el.style.display = 'none'
 }
+
+onMounted(() => {
+  fetchSeo()
+  fetchHeader()
+  fetchFooter()
+})
+
 onBeforeUnmount(() => {
   scrollLock.unlock()
 })
+const baseUrl = import.meta.env.VITE_STRAPI_API_URL 
 </script>
 
 
@@ -168,7 +213,7 @@ onBeforeUnmount(() => {
 
     </div>
   </header>
-  <main>
+  <main v-if="headersData && footersData">
     <div class="send--container" id="send--container">
       <div class="send--content">
         <div class="send--close" @click="closeSend">
@@ -232,14 +277,14 @@ onBeforeUnmount(() => {
           v-if="isFilled(footersData.WhatsUpLink) && footersData?.WhatsUpLogo?.url"
           :href="footersData.WhatsUpLink"
         >
-          <img :src="baseUrl + footersData.WhatsUpLogo.url" alt="">
+          <img :src="baseUrl + footersData.WhatsUpLogo.url" alt="Whatsup Logo">
         </a>
 
         <a
           v-if="isFilled(footersData.InstagramLink) && footersData?.InstagramLogo?.url"
           :href="footersData.InstagramLink"
         >
-          <img :src="baseUrl + footersData.InstagramLogo.url" alt="">
+          <img :src="baseUrl + footersData.InstagramLogo.url" alt="Instagram Logo">
         </a>
       </div>
 

@@ -1,80 +1,139 @@
 <script setup>
-const { block } = defineProps({ block: { type: Object, required: true } })
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 
-const baseUrl = import.meta.env.VITE_API_URL 
+const { block } = defineProps({ block: { type: Object, required: true } })
 
 const termsConfirmed = ref(false)
-const error = ref(null)
+const error = ref('')
 
-const SUBMIT_URL = import.meta.env.BACKEND_API_URL
+const SUBMIT_BASE = import.meta.env.VITE_BACKEND_API_URL + `/?action=resume` || '' // например: https://backend.com
+const SUBMIT_URL = computed(() => {
+  const base = SUBMIT_BASE.replace(/\/+$/, '')
+  return base ? `${base}/?action=resume` : '/?action=resume'
+})
 
 const form = reactive({
   fullName: '',
   phone: '',
   email: '',
-  cvFileName: '',
-  cvFileUrl: ''
 })
- 
+
 const uploading = ref(false)
 const sending = ref(false)
+
 const fileInput = ref(null)
+const cvFile = ref(null)          
 const fileStatus = ref('')
 const fileOk = ref(null)
 
 const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const phoneRx = /^\+?[0-9\s\-()]{7,20}$/ 
 
-const RECAPTCHA_SITE_KEY = '6Lfimw8sAAAAAFypeMPKe2NRPN4nEDrIG9OMELkT'
+const fieldErrors = ref({
+  fullName: '',
+  phone: '',
+  email: '',
+  file: '',
+  terms: '',
+  recaptcha: '',
+})
+
+const clearFieldErrors = () => {
+  fieldErrors.value = { fullName:'', phone:'', email:'', file:'', terms:'', recaptcha:'' }
+}
+
+const normalize = (s) => String(s || '').trim()
+const normalizePhone = (s) => normalize(s).replace(/[^\d+]/g, ' ').replace(/\s+/g, ' ').trim()
+
+// reCAPTCHA
+const RECAPTCHA_SITE_KEY = useRuntimeConfig().public.recaptchaSiteKey
 const recaptchaEl = ref(null)
 const recaptchaWidgetId = ref(null)
 const recaptchaVerified = ref(false)
 const recaptchaError = ref('')
 
-onMounted(() => {
-  const initRecaptcha = () => {
-    if (!window.grecaptcha || !recaptchaEl.value) return
+let recaptchaTimer = null
 
-    window.grecaptcha.ready(() => {
-      recaptchaWidgetId.value = window.grecaptcha.render(recaptchaEl.value, {
-        sitekey: RECAPTCHA_SITE_KEY,
-        callback: () => {
-          recaptchaVerified.value = true
-          recaptchaError.value = ''
-        },
-        'expired-callback': () => {
-          recaptchaVerified.value = false
-          recaptchaError.value = 'Bitte bestätigen Sie reCAPTCHA erneut'
-        }
-      })
+const initRecaptcha = () => {
+  if (!window.grecaptcha || !recaptchaEl.value) return
+  window.grecaptcha.ready(() => {
+    if (recaptchaWidgetId.value != null) return
+
+    recaptchaWidgetId.value = window.grecaptcha.render(recaptchaEl.value, {
+      sitekey: RECAPTCHA_SITE_KEY,
+      callback: () => {
+        recaptchaVerified.value = true
+        recaptchaError.value = ''
+        fieldErrors.value.recaptcha = ''
+      },
+      'expired-callback': () => {
+        recaptchaVerified.value = false
+        recaptchaError.value = 'Bitte bestätigen Sie reCAPTCHA erneut'
+        fieldErrors.value.recaptcha = recaptchaError.value
+      }
     })
-  }
+  })
+}
 
-  const timer = setInterval(() => {
+onMounted(() => {
+  recaptchaTimer = setInterval(() => {
     if (window.grecaptcha && recaptchaEl.value) {
       initRecaptcha()
-      clearInterval(timer)
+      clearInterval(recaptchaTimer)
+      recaptchaTimer = null
     }
   }, 300)
 })
 
-function validate () {
-  if (!form.fullName.trim()) return { ok:false, msg:'*Pflichtfeld: Name' }
-  if (!form.phone.trim())    return { ok:false, msg:'*Pflichtfeld: Telefon' }
-  if (!emailRx.test(form.email.trim())) return { ok:false, msg:'Falsche E-Mail' }
-  return { ok:true }
+onBeforeUnmount(() => {
+  if (recaptchaTimer) clearInterval(recaptchaTimer)
+})
+
+const getRecaptchaToken = () => {
+  const id = recaptchaWidgetId.value
+  if (id == null || !window.grecaptcha) return ''
+  return window.grecaptcha.getResponse(id) || ''
 }
 
-const canSubmit = computed(() =>
-  !uploading.value &&
-  !sending.value &&
-  form.fullName.trim() &&
-  form.phone.trim() &&
-  emailRx.test(form.email.trim()) &&
-  termsConfirmed.value 
-  // &&
-  // recaptchaVerified.value
-)
+function validate () {
+  clearFieldErrors()
+  error.value = ''
+
+  const name = normalize(form.fullName)
+  const phone = normalizePhone(form.phone)
+  const email = normalize(form.email)
+
+  if (!name) fieldErrors.value.fullName = '*Pflichtfeld'
+  if (!phone) fieldErrors.value.phone = '*Pflichtfeld'
+  else if (!phoneRx.test(phone)) fieldErrors.value.phone = 'Falsche Telefonnummer'
+
+  if (!email) fieldErrors.value.email = '*Pflichtfeld'
+  else if (!emailRx.test(email)) fieldErrors.value.email = 'Falsche E-Mail'
+
+  if (!cvFile.value) fieldErrors.value.file = '*Pflichtfeld'
+
+  if (!termsConfirmed.value) fieldErrors.value.terms = '*Pflichtfeld'
+
+  if (!recaptchaVerified.value) {
+    fieldErrors.value.recaptcha = 'Bitte bestätigen Sie reCAPTCHA'
+  }
+
+  const hasErrors = Object.values(fieldErrors.value).some(Boolean)
+  return !hasErrors
+}
+
+const canSubmit = computed(() => {
+  return (
+    !uploading.value &&
+    !sending.value &&
+    normalize(form.fullName) &&
+    normalizePhone(form.phone) &&
+    emailRx.test(normalize(form.email)) &&
+    termsConfirmed.value &&
+    recaptchaVerified.value
+    && !!cvFile.value 
+  )
+})
 
 async function onFileChange(e) {
   const input = e.target
@@ -86,35 +145,41 @@ async function onFileChange(e) {
     'application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   ]
+
   if (!allowed.includes(file.type)) {
     fileStatus.value = 'Nur PDF/DOC/DOCX erlaubt'
     fileOk.value = false
     cvFile.value = null
+    fieldErrors.value.file = 'Nur PDF/DOC/DOCX erlaubt'
+    input.value = ''
+    return
+  }
+
+  const maxMb = 10
+  if (file.size > maxMb * 1024 * 1024) {
+    fileStatus.value = `Datei zu groß (max ${maxMb}MB)`
+    fileOk.value = false
+    cvFile.value = null
+    fieldErrors.value.file = `Datei zu groß (max ${maxMb}MB)`
     input.value = ''
     return
   }
 
   cvFile.value = file
-  form.cvFileName = file.name
-
   fileStatus.value = `Ausgewählt: ${file.name}`
   fileOk.value = true
+  fieldErrors.value.file = ''
 }
 
-let onSubmit = async () => {
-  const v = validate()
-  if (!v.ok) return false
+async function onSubmit () {
+  const ok = validate()
+  if (!ok) return false
 
-  // if (!recaptchaVerified.value) {
-  //   recaptchaError.value = 'Bitte bestätigen Sie reCAPTCHA'
-  //   return false
-  // }
-
-  const id = recaptchaWidgetId.value
-  const token = id != null && window.grecaptcha ? window.grecaptcha.getResponse(id) : ''
+  const token = getRecaptchaToken()
   if (!token) {
+    recaptchaVerified.value = false
     recaptchaError.value = 'Bitte bestätigen Sie reCAPTCHA'
-    // recaptchaVerified.value = false
+    fieldErrors.value.recaptcha = recaptchaError.value
     return false
   }
 
@@ -122,53 +187,54 @@ let onSubmit = async () => {
     sending.value = true
 
     const fd = new FormData()
-    fd.append('fullName', form.fullName)
-    fd.append('phone', form.phone)
-    fd.append('email', form.email)
+
+    fd.append('name', normalize(form.fullName))
+    fd.append('phone', normalizePhone(form.phone))
+    fd.append('email', normalize(form.email))
+    fd.append('comment', '') 
     fd.append('termsConfirmed', termsConfirmed.value ? '1' : '0')
+
+    fd.append('g-recaptcha-response', token)
     fd.append('recaptchaToken', token)
 
     if (cvFile.value) {
-      fd.append('file', cvFile.value)
+      fd.append('file', cvFile.value, cvFile.value.name)
     }
 
-    const res = await fetch(SUBMIT_URL, {
+    const res = await fetch(SUBMIT_URL.value, {
       method: 'POST',
-      body: fd
+      body: fd,
     })
 
     if (!res.ok) {
-      let msg = 'Fehler bei der Übermittlung'
-      try {
-        const j = await res.json()
-        if (j?.message) msg = j.message
-      } catch {}
-      error.value = msg
-      return false
+      const text = await res.text().catch(() => '')
+      throw new Error(text || `HTTP ${res.status}`)
     }
 
-    document.querySelector('#send--container').style.display = 'flex'
+    document.querySelector('#send--container')?.style && (document.querySelector('#send--container').style.display = 'flex')
 
     // reset
     form.fullName = ''
     form.phone = ''
     form.email = ''
-    form.cvFileName = ''
-    form.cvFileUrl = ''
-    cvFile.value = null
-
     termsConfirmed.value = false
+
+    cvFile.value = null
     fileStatus.value = ''
     fileOk.value = null
     if (fileInput.value) fileInput.value.value = ''
 
+    clearFieldErrors()
+
+    const id = recaptchaWidgetId.value
     if (id != null && window.grecaptcha) window.grecaptcha.reset(id)
-    // recaptchaVerified.value = false
+    recaptchaVerified.value = false
     recaptchaError.value = ''
 
     return true
   } catch (e) {
     console.error(e)
+    error.value = e?.message ?? 'Fehler bei der Übermittlung'
     return false
   } finally {
     sending.value = false
@@ -182,8 +248,13 @@ let onSubmit = async () => {
 
         <div class="currentjobitem--info__form">
             <input v-model="form.fullName" type="text" placeholder="Vorname Nachname">
+            <small v-if="fieldErrors.fullName" class="error">{{ fieldErrors.fullName }}</small>
+
             <input v-model="form.phone" type="text" placeholder="Telefon">
+            <small v-if="fieldErrors.phone" class="error">{{ fieldErrors.phone }}</small>
+
             <input v-model="form.email" type="text" placeholder="Email">
+            <small v-if="fieldErrors.email" class="error">{{ fieldErrors.email }}</small>
 
             <input
                 id="file"
@@ -210,19 +281,19 @@ let onSubmit = async () => {
             <div class="file-status" :class="{ ok: fileOk === true, err: fileOk === false }">
                 {{ fileStatus }}
             </div>
+            <small v-if="fieldErrors.file" class="error">{{ fieldErrors.file }}</small>
 
             <div ref="recaptchaEl"></div>
-            <div v-if="recaptchaError" class="file-status">
-                {{ recaptchaError }}
-            </div>
+            <small v-if="fieldErrors.recaptcha" class="error">{{ fieldErrors.recaptcha }}</small>
 
             <div class="currentjobitem--info__form--terms">
-                <button class="contactform--terms__unconfirmed" v-if="!termsConfirmed" @click="termsConfirmed = true"></button>
-                <button class="contactform--terms__confirmed" v-else @click="termsConfirmed = false">
+                <button type="button" class="contactform--terms__unconfirmed" v-if="!termsConfirmed" @click="termsConfirmed = true"></button>
+                <button type="button" class="contactform--terms__confirmed" v-else @click="termsConfirmed = false">
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="10" viewBox="0 0 14 10" fill="none"><path d="M4.62189 8.90187L13.1538 0.155595C13.2481 0.0588667 13.3593 0.00718986 13.4872 0.000564648C13.6152 -0.00606057 13.7325 0.0456162 13.8391 0.155595C13.9457 0.265573 13.9993 0.383833 14 0.510375C14.0006 0.636916 13.9473 0.754845 13.8401 0.864161L5.17052 9.75851C5.01349 9.9195 4.83062 10 4.62189 10C4.41316 10 4.23029 9.9195 4.07326 9.75851L0.147541 5.73369C0.0531943 5.63697 0.00408252 5.52202 0.000205266 5.38885C-0.00367199 5.25568 0.0473785 5.13444 0.153357 5.02513C0.259335 4.91581 0.374683 4.86115 0.499401 4.86115C0.62412 4.86115 0.739468 4.91581 0.845446 5.02513L4.62189 8.90187Z" fill="#FFF1E6"/></svg>
                 </button>
                 Ich stimme der Verarbeitung personenbezogener Daten zu.
             </div>
+            <small v-if="fieldErrors.terms" class="error">{{ fieldErrors.terms }}</small>
 
             <button
                 class="currentjobitem--info__button"
@@ -255,7 +326,7 @@ let onSubmit = async () => {
     color: #613714;
     font-size: 20px;
     font-weight: 500;
-    line-height: 140%; /* 28px */
+    line-height: 140%;
 }
 :deep(ul) {
     color: #7F5C3D;
@@ -316,7 +387,7 @@ let onSubmit = async () => {
     color: rgba(127, 92, 61, 0.50);
     font-family: "Montserrat", sans-serif;
     font-size: 15px;
-    line-height: 140%; /* 21px */
+    line-height: 140%; 
 }
 .contactform--terms__unconfirmed {
     width: 20px;

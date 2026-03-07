@@ -14,6 +14,7 @@ import DonwloadFile from "../shared/DonwloadFile.vue"
 
 import MainTitle from "../mainpage/MainTitle.vue"
 import MainQuote from "../mainpage/MainQuote.vue"
+import ImageAndText from "../mainpage/ImageAndText.vue"
 
 import NewsDate from "../news/NewsDate.vue"
 import AllNews from "../news/AllNews.vue"
@@ -26,6 +27,13 @@ import JobList from "../job/JobList.vue"
 import OrangeButton from "~/ui/Buttons/OrangeButton.vue"
 import EmployeesBlock from "../shared/EmployeesBlock.vue"
 import LinksContainer from "../shared/LinksContainer.vue"
+import ContactUs from "../shared/ContactUs.vue"
+import ContactFormBlock from "../shared/ContactFormBlock.vue"
+import SponsorsBlock from "../sponsors/SponsorsBlock.vue"
+import DonateMethods from "../shared/DonateMethods.vue"
+import TitleWithLink from "../mainpage/TitleWithLink.vue"
+import MainSlider from "../mainpage/MainSlider.vue"
+import ErrorContent from "../error/ErrorContent.vue"
 
 const props = defineProps({
   blocks: { type: Array, default: () => [] }
@@ -44,9 +52,16 @@ const map = {
   "shared.download-file": DonwloadFile,
   "shared.employees-block": EmployeesBlock,
   "shared.links-container": LinksContainer,
+  "shared.contact-us": ContactUs,
+  "shared.contact-form": ContactFormBlock,
+  "shared.donate-methods": DonateMethods,
+  "shared.orange-button": OrangeButton,
 
   "main-page.main-title": MainTitle,
   "main-page.main-quote": MainQuote,
+  "main-page.text-and-image": ImageAndText,
+  "main-page.title-with-link": TitleWithLink,
+  "main-page.main-slider": MainSlider,
 
   "news-page.all-news": AllNews,
   "news-page.news-date": NewsDate,
@@ -56,7 +71,9 @@ const map = {
   "job.job-contacts": JobContacts,
   "job.job-list": JobList,
 
-  "shared.orange-button": OrangeButton
+  "sponsors-page.sponsors-block": SponsorsBlock,
+
+  "error-page.error-content": ErrorContent,
 }
 
 const resolve = (type) => map[type] || null
@@ -73,4 +90,5 @@ const filteredBlocks = computed(() => props.blocks ?? [])
       :block="b"
     />
   </div>
+  <div v-else class="load--page"><div class="loader"></div></div>
 </template>

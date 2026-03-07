@@ -82,7 +82,7 @@ const oneSentence = computed(() => {
     @media screen and (max-width: 1439px) {
         .news--item {
             width: 100%;
-            width: 333px;
+            max-width: 333px;
         }
     }
     @media screen and (max-width: 767px) {

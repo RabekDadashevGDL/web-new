@@ -16,11 +16,20 @@ function hrefByText(text) {
   return LINK_RULES[text] || null
 }
 
+function toRootPath(href) {
+  if (!href) return null
+
+  if (/^(https?:)?\/\//.test(href) || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) {
+    return href
+  }
+  return href.startsWith('/') ? href : `/${href}`
+}
+
 const items = computed(() => {
-  const crumbs = block?.BreadCrumbs || [] // <-- как в Strapi
+  const crumbs = block?.BreadCrumbs || []
   return crumbs.map((c, idx) => ({
     text: c.text,
-    href: c.link || hrefByText(c.text), // если link не пришёл — подставим по правилам
+    href: toRootPath(c.link || hrefByText(c.text)),
     isLast: idx === crumbs.length - 1
   }))
 })

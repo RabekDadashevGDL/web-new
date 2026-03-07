@@ -9,7 +9,7 @@
 
 <template>
     <div class="card--container">
-        <img class="card--img" :src="props.src" alt="">
+        <img class="card--img" :src="props.src" alt="Card Image">
         <div class="card--text">{{ props.text }} <span>{{ greytext }}</span></div>
         <router-link :to="href">Mehr
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" fill="none">

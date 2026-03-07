@@ -1,9 +1,6 @@
 <script setup>
-const baseUrl = import.meta.env.VITE_API_URL 
+const baseUrl = import.meta.env.VITE_STRAPI_API_URL 
 const { block } = defineProps({ block: { type: Object, required: true } })
-console.log('block')
-
-console.log(block)
 </script>
 
 <template>

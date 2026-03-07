@@ -8,7 +8,7 @@ const { block } = defineProps({ block: { type: Object, required: true } })
       {{ block?.Title }} <span>{{ block?.OrangeText }}</span>
     </div>
 
-    <img class="top--main__img" src="@/assets/images/main-page/top-main-img.png" alt="" />
+    <img class="top--main__img" src="@/assets/images/main-page/top-main-img.png" alt="Main Image" />
 
     <div class="top--main__particle--star"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 155 191" fill="none"><path d="M0 95.5C42.8021 95.5 77.5 52.7432 77.5 0C77.5 52.7432 112.198 95.5 155 95.5C112.198 95.5 77.5 138.257 77.5 191C77.5 138.257 42.8021 95.5 0 95.5Z" fill="#FFDCD6"/></svg></div>
     <div class="top--main__particle--chat"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 114 115" fill="none"><path d="M58.3595 114.984C89.2117 114.256 114 88.798 114 57.5C114 25.7436 88.4802 0 57 0C25.9742 0 0.737991 25.0058 0.0158935 56.1286L0 115L58.3595 114.984Z" fill="#FFE6B1"/></svg></div>

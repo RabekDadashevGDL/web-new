@@ -6,7 +6,7 @@ const { block } = defineProps({ block: { type: Object, required: true } })
 
 const route = useRoute()
 
-const baseUrl = import.meta.env.VITE_API_URL 
+const baseUrl = import.meta.env.VITE_STRAPI_API_URL 
 const downloadBlock = ref(null)
 const loading = ref(false)
 const error = ref(null)

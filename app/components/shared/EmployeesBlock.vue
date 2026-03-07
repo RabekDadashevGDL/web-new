@@ -11,14 +11,12 @@ const props = defineProps({
 
 const route = useRoute()
 
-const baseUrl = import.meta.env.VITE_API_URL
+const baseUrl = import.meta.env.VITE_STRAPI_API_URL
 
 const loading = ref(false)
 const error = ref(null)
 
 const contactsBlock = ref(null)
-
-const contacts = computed(() => contactsBlock.value?.JobLink ?? [])
 
 async function fetchPageBlocks() {
   loading.value = true
@@ -40,13 +38,8 @@ async function fetchPageBlocks() {
     const page = json?.data?.[0]
     const blocks = page?.blocks ?? []
 
-    let jsonBlock = blocks.find((b) => b.__component === "shared.employees-block") ?? null
-    console.log('jsonBlock')
-    console.log(jsonBlock)
-    contactsBlock.value = jsonBlock.EmployeeCard.find((el) => el.JobTitle === block.JobTitle)
-    console.log('contactsBlock.value')
-    console.log(contactsBlock.value)
-
+    let jsonBlock = blocks
+    contactsBlock.value = jsonBlock.find((el) => el.JobTitle === props.block.JobTitle)
   } catch (e) {
     error.value = e?.message ?? String(e)
   } finally {
@@ -64,7 +57,7 @@ onMounted(fetchPageBlocks)
 
     <div class="contacts--cards">
       <EmployeesCard
-        v-for="n in contactsBlock"
+        v-for="n in contactsBlock?.EmployeeCard"
         :key="n.id"
         :src="baseUrl + n.Image.url"
         :name="n.Name"
@@ -79,10 +72,9 @@ onMounted(fetchPageBlocks)
 
 <style scoped>
 .contacts--subtitle {
-    color: #613714;
-    font-size: 22px;
-    font-weight: 500;
-    line-height: 140%; 
+    color: var(--Color-orange, #FA6A41);
+    font-size: 26px;
+    line-height: 140%; /* 36.4px */
 }
 .contacts--cards {
     margin-top: 50px;
@@ -92,5 +84,8 @@ onMounted(fetchPageBlocks)
 }
 @media screen and (max-width: 1439px) {
     .contacts--cards {margin-top: 30px;}
+}
+@media screen and (max-width: 767px) {
+    .contacts--subtitle {font-size: 22px;}
 }
 </style>

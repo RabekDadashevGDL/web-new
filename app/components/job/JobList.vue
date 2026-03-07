@@ -4,7 +4,7 @@ import { useRoute } from "vue-router"
 
 const route = useRoute()
 
-const baseUrl = import.meta.env.VITE_API_URL
+const baseUrl = import.meta.env.VITE_STRAPI_API_URL
 
 const loading = ref(false)
 const error = ref(null)

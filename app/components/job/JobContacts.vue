@@ -1,43 +1,11 @@
 <script setup>
 const { block } = defineProps({ block: { type: Object, required: true } })
 
-const baseUrl = import.meta.env.VITE_API_URL 
+const baseUrl = import.meta.env.VITE_STRAPI_API_URL 
 </script>
 
 <template>
-    <div class="currentjobitem--contact__container" v-html="block.ContactInfo">
-        
-    </div>
-    <!-- <div class="currentjobitem--contact__content">
-        <div class="currentjobitem--contact__title">{{ item.FirstContact_Title }}</div>
-        <div class="currentjobitem--contact__texts">
-            <div class="currentjobitem--contact__text">
-                <div class="currentjobitem--contact__mintitle">{{ item.FirstContact_Address_Title }}</div>
-                <div class="currentjobitem--contact__subtext">{{ item.FirstContact_Address_Text }}</div>
-            </div>
-            <div class="currentjobitem--contact__text">
-                <div class="currentjobitem--contact__mintitle">{{ item.FirstContact_Phone_Title }}</div>
-                <div class="currentjobitem--contact__subtext">{{ item.FirstContact_Phone_Text }}</div>
-            </div>
-            <div class="currentjobitem--contact__text">
-                <div class="currentjobitem--contact__mintitle">{{ item.FirstContact_Email_Title }}</div>
-                <div class="currentjobitem--contact__subtext">{{ item.FirstContact_Email_Text }}</div>
-            </div>
-        </div>
-    </div>
-    <div class="currentjobitem--contact__content">
-        <div class="currentjobitem--contact__title">{{ item.SecondContact_Title }}</div>
-        <div class="currentjobitem--contact__texts">
-            <div class="currentjobitem--contact__text">
-                <div class="currentjobitem--contact__mintitle">{{ item.SecondContact_Phone_Title }}</div>
-                <div class="currentjobitem--contact__subtext">{{ item.SecondContact_Phone_Text }}</div>
-            </div>
-            <div class="currentjobitem--contact__text">
-                <div class="currentjobitem--contact__mintitle">{{ item.SecondContact_Email_Title }}</div>
-                <div class="currentjobitem--contact__subtext">{{ item.SecondContact_Email_Text }}</div>
-            </div>
-        </div>
-    </div> -->
+    <div class="currentjobitem--contact__container" v-html="block.ContactInfo"></div>
 </template>
 
 <style scoped>

@@ -6,9 +6,9 @@ const { block } = defineProps({ block: { type: Object, required: true } })
 <template>
   <div class="wrap" :class="['section', `section--mt-${block.spacingTop}`]">
     <div class="container">
-      <img class="quote" src="@/assets/images/main-page/quotes.png" alt="">
+      <img class="quote" src="@/assets/images/main-page/quotes.png" alt="quote">
       <h1 class="main--text" v-html="block.Text"></h1>
-      <img class="quote second--quote" src="@/assets/images/main-page/quotes.png" alt="">
+      <img class="quote second--quote" src="@/assets/images/main-page/quotes.png" alt="quote">
     </div>
     <OrangeButton :buttonText="content?.MissionButton" href="/about/mission"/>
   </div>

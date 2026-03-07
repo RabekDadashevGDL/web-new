@@ -1,7 +1,7 @@
 <script setup>
 const { block } = defineProps({ block: { type: Object, required: true } })
 
-const baseUrl = import.meta.env.VITE_API_URL 
+const baseUrl = import.meta.env.VITE_STRAPI_API_URL 
 const imgPath = block?.SingleImage?.url
 
 const src = computed(() => (imgPath ? baseUrl + imgPath : ''))

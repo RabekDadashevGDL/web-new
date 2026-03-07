@@ -1,24 +1,18 @@
 <script setup>
 import OrangeButton from '@/ui/Buttons/OrangeButton.vue';
-import { computed } from 'vue'
-import { useHomeStore } from '@/stores/content' 
-
-const store = useHomeStore()
-
-const content = computed(() => store.item)
-let url = import.meta.env.VITE_API_URL;
+let url = import.meta.env.VITE_STRAPI_API_URL;
 const { block } = defineProps({ block: { type: Object, required: true } })
 </script>
 
 <template>
-  <div class="work--container">
-    <img class="work--image" :src="url + content.WorkImage.url" alt="kids">
+  <div class="work--container" :class="['section', `section--mt-${block.spacingTop}`]">
+    <img class="work--image" :src="url + block.Image.url" alt="kids">
     <div class="work--content">
         <div class="work--item">
-            <div class="work--title">{{ content.WorkTitle }}</div>
-            <div class="work--text">{{ content.WorkText }}</div>
+            <div class="work--title">{{ block.Title }}</div>
+            <div class="work--text">{{ block.Text }}</div>
             <div class="work--button">
-                <OrangeButton href="/about" :buttonText="content.WorkButton"/>
+                <OrangeButton :block="{Link: block.Button_Link, Text: block.Button_Text}"/>
             </div>
         </div>
         <div class="work--particle">
@@ -113,7 +107,6 @@ const { block } = defineProps({ block: { type: Object, required: true } })
     @media screen and (max-width: 1439px) {
         .work--container {
             gap: 20px;
-            padding: 0 16px;
         }
         .work--image {
             width: 100%;
